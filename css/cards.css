@@ -1,0 +1,182 @@
+/* ============================================
+   Card Rendering Styles
+   2-color classic: ♠♣ black, ♥♦ red
+   ============================================ */
+
+.card-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg) 0;
+    min-height: 140px;
+}
+
+.playing-card {
+    width: 80px;
+    height: 112px;
+    background: linear-gradient(145deg, #ffffff 0%, #f0f0f0 100%);
+    border-radius: 8px;
+    box-shadow: 
+        0 2px 8px rgba(0, 0, 0, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    transition: transform var(--transition-normal);
+}
+
+.playing-card:hover {
+    transform: translateY(-4px);
+}
+
+/* Card back */
+.playing-card.face-down {
+    background: linear-gradient(145deg, #1e40af, #1d4ed8);
+    background-image: 
+        linear-gradient(145deg, #1e40af, #1d4ed8),
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 5px,
+            rgba(255, 255, 255, 0.03) 5px,
+            rgba(255, 255, 255, 0.03) 10px
+        );
+    border: 2px solid #2563eb;
+}
+
+.playing-card.face-down::after {
+    content: '🂠';
+    font-size: 2rem;
+    opacity: 0.3;
+}
+
+/* Rank & Suit positioning */
+.card-corner {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+.card-corner-tl {
+    top: 5px;
+    left: 6px;
+}
+
+.card-corner-br {
+    bottom: 5px;
+    right: 6px;
+    transform: rotate(180deg);
+}
+
+.card-rank {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.card-suit-small {
+    font-size: 0.85rem;
+    line-height: 1;
+    margin-top: -1px;
+}
+
+.card-suit-center {
+    font-size: 2rem;
+    line-height: 1;
+}
+
+/* Suit colors - 2-color classic */
+.suit-spade, .suit-club {
+    color: #1e293b;
+}
+
+.suit-heart, .suit-diamond {
+    color: #dc2626;
+}
+
+/* Card deal animation */
+.playing-card.dealing {
+    animation: dealCard 0.4s ease forwards;
+}
+
+.playing-card.dealing:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+@keyframes dealCard {
+    0% {
+        opacity: 0;
+        transform: translateY(-40px) rotate(-5deg) scale(0.8);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(4px) rotate(1deg) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) rotate(0deg) scale(1);
+    }
+}
+
+/* Hand label */
+.hand-label {
+    text-align: center;
+    margin-top: var(--space-xs);
+}
+
+.hand-name {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.hand-category {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .playing-card {
+        width: 64px;
+        height: 90px;
+    }
+    
+    .card-rank {
+        font-size: 0.95rem;
+    }
+    
+    .card-suit-small {
+        font-size: 0.7rem;
+    }
+    
+    .card-suit-center {
+        font-size: 1.5rem;
+    }
+
+    .card-corner-tl {
+        top: 3px;
+        left: 4px;
+    }
+
+    .card-corner-br {
+        bottom: 3px;
+        right: 4px;
+    }
+    
+    .card-area {
+        gap: var(--space-sm);
+        min-height: 110px;
+        padding: var(--space-md) 0;
+    }
+}
