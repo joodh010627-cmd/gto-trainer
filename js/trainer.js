@@ -1,4 +1,5 @@
-// Trainer core logic - Exact Mode
+// Trainer core logic - Segment Bar Mode
+// With auto-complement for non-SB positions
 
 let trainerState = {
     // Session config
@@ -14,7 +15,7 @@ let trainerState = {
     currentHand: null,
     currentPosition: null,
     
-    // User selections
+    // User selections (values: 0, 25, 50, 75, 100 or null)
     userFreqs: { raise: null, call: null, fold: null },
     
     // Results
@@ -30,7 +31,7 @@ let trainerState = {
 function initSetupScreen() {
     const tableArea = document.getElementById('setup-table-preview');
     if (tableArea) {
-        tableArea.innerHTML = createTableHTML();
+        tableArea.innerHTML = createTableHTML('setup', 'BTN');
     }
     updateStartButton();
 }
@@ -140,7 +141,7 @@ function startSession() {
     // Create table in trainer screen
     const trainerTable = document.getElementById('trainer-table');
     if (trainerTable) {
-        trainerTable.innerHTML = createTableHTML();
+        trainerTable.innerHTML = createTableHTML('trainer', 'BTN');
     }
     
     dealNextHand();
@@ -163,10 +164,10 @@ async function dealNextHand() {
     updateProgressBar();
     showActionArea();
     hideResult();
-    resetFrequencySelections();
+    resetSegmentBars();
     updateSubmitButton();
     
-    // Animate table
+    // Animate table (also rotates hero to bottom)
     await animateTableAction(item.position);
     
     // Update position display
@@ -195,7 +196,7 @@ async function dealNextHand() {
     }
     
     // Show/hide call row based on position
-    const callRow = document.getElementById('freq-row-call');
+    const callRow = document.getElementById('segment-row-call');
     if (callRow) {
         callRow.style.display = positionHasCall(item.position) ? 'flex' : 'none';
     }
@@ -220,36 +221,85 @@ function endSession() {
 }
 
 // ==========================================
-// Frequency Selection
+// Segment Bar Selection
 // ==========================================
 
-function selectFrequency(action, value) {
-    trainerState.userFreqs[action] = value;
+/**
+ * Handle clicking a segment cell
+ * Clicking cell at index N fills cells 0..N (value = (N+1)*25)
+ * Clicking already-filled last cell clears to 0
+ * @param {string} action - 'raise', 'call', or 'fold'
+ * @param {number} clickedIndex - 0-3
+ */
+function selectSegment(action, clickedIndex) {
+    const currentValue = trainerState.userFreqs[action];
+    const currentFilledCells = currentValue !== null ? currentValue / 25 : 0;
     
-    // Update button visuals
-    const buttons = document.querySelectorAll(`.freq-btn[data-action="${action}"]`);
-    buttons.forEach(btn => {
-        btn.classList.remove(`selected-${action}`);
-        if (parseInt(btn.dataset.value) === value) {
-            btn.classList.add(`selected-${action}`);
+    // If clicking the last filled cell, toggle to 0
+    if (currentFilledCells === clickedIndex + 1) {
+        trainerState.userFreqs[action] = 0;
+    } else {
+        trainerState.userFreqs[action] = (clickedIndex + 1) * 25;
+    }
+    
+    // Auto-complement for non-SB positions:
+    // When raise is set, auto-set fold to (100 - raise)
+    if (!positionHasCall(trainerState.currentPosition)) {
+        if (action === 'raise') {
+            trainerState.userFreqs.fold = 100 - trainerState.userFreqs.raise;
+        } else if (action === 'fold') {
+            trainerState.userFreqs.raise = 100 - trainerState.userFreqs.fold;
         }
-    });
+    }
     
+    renderSegmentBars();
     updateSumIndicator();
     updateSubmitButton();
 }
 
-function resetFrequencySelections() {
-    const allBtns = document.querySelectorAll('.freq-btn');
-    allBtns.forEach(btn => {
-        btn.classList.remove('selected-raise', 'selected-call', 'selected-fold');
-    });
+/**
+ * Render all segment bars based on current state
+ */
+function renderSegmentBars() {
+    const actions = ['raise', 'call', 'fold'];
     
+    actions.forEach(action => {
+        const bar = document.querySelector(`.segment-bar[data-action="${action}"]`);
+        const valueDisplay = document.querySelector(`.segment-value[data-action="${action}"]`);
+        if (!bar) return;
+        
+        const value = trainerState.userFreqs[action];
+        const filledCells = value !== null ? value / 25 : 0;
+        
+        const cells = bar.querySelectorAll('.segment-cell');
+        cells.forEach((cell, idx) => {
+            cell.classList.remove('filled-raise', 'filled-call', 'filled-fold');
+            if (value !== null && idx < filledCells) {
+                cell.classList.add(`filled-${action}`);
+            }
+        });
+        
+        if (valueDisplay) {
+            if (value !== null) {
+                valueDisplay.textContent = `${value}%`;
+                valueDisplay.classList.add('has-value');
+            } else {
+                valueDisplay.textContent = '—';
+                valueDisplay.classList.remove('has-value');
+            }
+        }
+    });
+}
+
+/**
+ * Reset all segment bars
+ */
+function resetSegmentBars() {
     trainerState.userFreqs = { raise: null, call: null, fold: null };
     if (!positionHasCall(trainerState.currentPosition)) {
         trainerState.userFreqs.call = 0;
     }
-    
+    renderSegmentBars();
     updateSumIndicator();
 }
 
@@ -350,7 +400,7 @@ function showResult(isCorrect, gto, user) {
     
     let detailHTML = '';
     if (!isCorrect) {
-        detailHTML = '<div class="result-detail" style="margin-top: 8px;">';
+        detailHTML = '<div class="result-detail" style="margin-top: 6px;">';
         detailHTML += '나의 답: ';
         detailHTML += `<span class="result-freq freq-raise">R ${user.raise}%</span> `;
         if (positionHasCall(trainerState.currentPosition)) {
@@ -466,7 +516,7 @@ function showSummary() {
         const missed = trainerState.results.filter(r => !r.isCorrect);
         
         if (missed.length === 0) {
-            missedContainer.innerHTML = '<div style="text-align:center; color: var(--color-raise); font-size: 0.85rem;">🎉 모든 핸드 정답!</div>';
+            missedContainer.innerHTML = '<div style="text-align:center; color: var(--color-raise); font-size: 0.8rem;">🎉 모든 핸드 정답!</div>';
         } else {
             missedContainer.innerHTML = '';
             missed.forEach(r => {
@@ -505,7 +555,7 @@ function showStatsScreen() {
     const recentContainer = document.getElementById('stat-recent');
     if (recentContainer) {
         if (stats.recentSessions.length === 0) {
-            recentContainer.innerHTML = '<div style="text-align:center; color: var(--text-muted); font-size: 0.8rem;">아직 기록이 없습니다</div>';
+            recentContainer.innerHTML = '<div style="text-align:center; color: var(--text-muted); font-size: 0.75rem;">아직 기록이 없습니다</div>';
         } else {
             recentContainer.innerHTML = '';
             const recent = [...stats.recentSessions].reverse().slice(0, 10);
@@ -527,7 +577,7 @@ function showStatsScreen() {
     if (missedContainer) {
         const missed = getMostMissedHands(8);
         if (missed.length === 0) {
-            missedContainer.innerHTML = '<div style="text-align:center; color: var(--text-muted); font-size: 0.8rem;">데이터 없음</div>';
+            missedContainer.innerHTML = '<div style="text-align:center; color: var(--text-muted); font-size: 0.75rem;">데이터 없음</div>';
         } else {
             missedContainer.innerHTML = '';
             missed.forEach(m => {
@@ -595,10 +645,13 @@ function initApp() {
     // Start button
     document.getElementById('btn-start')?.addEventListener('click', startSession);
     
-    // Frequency buttons
-    document.querySelectorAll('.freq-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            selectFrequency(btn.dataset.action, parseInt(btn.dataset.value));
+    // Segment bar cells — event delegation
+    document.querySelectorAll('.segment-bar').forEach(bar => {
+        const action = bar.dataset.action;
+        bar.querySelectorAll('.segment-cell').forEach(cell => {
+            cell.addEventListener('click', () => {
+                selectSegment(action, parseInt(cell.dataset.index));
+            });
         });
     });
     

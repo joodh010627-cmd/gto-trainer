@@ -1,27 +1,39 @@
 /* ============================================
    Card Rendering Styles
-   2-color classic: ♠♣ black, ♥♦ red
+   Overlapping tilted design
+   2-color: ♠♣ black/charcoal, ♥♦ red
    ============================================ */
 
 .card-area {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: var(--space-md);
-    padding: var(--space-lg) 0;
-    min-height: 140px;
+    position: relative;
+    padding: var(--space-sm) 0;
+    min-height: 100px;
+    flex-shrink: 0;
+}
+
+/* Card wrapper for overlapping layout */
+.card-pair {
+    position: relative;
+    width: 110px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .playing-card {
-    width: 80px;
-    height: 112px;
-    background: linear-gradient(145deg, #ffffff 0%, #f0f0f0 100%);
-    border-radius: 8px;
-    box-shadow: 
-        0 2px 8px rgba(0, 0, 0, 0.3),
-        0 0 0 1px rgba(255, 255, 255, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    position: relative;
+    width: 68px;
+    height: 96px;
+    background: linear-gradient(155deg, #ffffff 0%, #f5f3ef 100%);
+    border-radius: 7px;
+    box-shadow:
+        0 2px 8px rgba(0, 0, 0, 0.35),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    position: absolute;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -30,29 +42,46 @@
     transition: transform var(--transition-normal);
 }
 
-.playing-card:hover {
-    transform: translateY(-4px);
+/* Left card: tilted left, slightly behind */
+.playing-card:first-child {
+    transform: rotate(-8deg) translateX(-14px);
+    z-index: 1;
+}
+
+/* Right card: tilted right, in front */
+.playing-card:last-child {
+    transform: rotate(8deg) translateX(14px);
+    z-index: 2;
+}
+
+.card-pair:hover .playing-card:first-child {
+    transform: rotate(-12deg) translateX(-18px) translateY(-2px);
+}
+
+.card-pair:hover .playing-card:last-child {
+    transform: rotate(12deg) translateX(18px) translateY(-2px);
 }
 
 /* Card back */
 .playing-card.face-down {
-    background: linear-gradient(145deg, #1e40af, #1d4ed8);
-    background-image: 
-        linear-gradient(145deg, #1e40af, #1d4ed8),
+    background: linear-gradient(145deg, #3b2a6e, #4a3380);
+    background-image:
+        linear-gradient(145deg, #3b2a6e, #4a3380),
         repeating-linear-gradient(
             45deg,
             transparent,
-            transparent 5px,
-            rgba(255, 255, 255, 0.03) 5px,
-            rgba(255, 255, 255, 0.03) 10px
+            transparent 4px,
+            rgba(255, 255, 255, 0.03) 4px,
+            rgba(255, 255, 255, 0.03) 8px
         );
-    border: 2px solid #2563eb;
+    border: 2px solid #5b44a0;
 }
 
 .playing-card.face-down::after {
-    content: '🂠';
-    font-size: 2rem;
-    opacity: 0.3;
+    content: '♠';
+    font-size: 1.4rem;
+    opacity: 0.2;
+    color: #e2b04a;
 }
 
 /* Rank & Suit positioning */
@@ -65,40 +94,40 @@
 }
 
 .card-corner-tl {
-    top: 5px;
-    left: 6px;
+    top: 4px;
+    left: 5px;
 }
 
 .card-corner-br {
-    bottom: 5px;
-    right: 6px;
+    bottom: 4px;
+    right: 5px;
     transform: rotate(180deg);
 }
 
 .card-rank {
     font-family: var(--font-mono);
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 700;
 }
 
 .card-suit-small {
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     line-height: 1;
     margin-top: -1px;
 }
 
 .card-suit-center {
-    font-size: 2rem;
+    font-size: 1.8rem;
     line-height: 1;
 }
 
 /* Suit colors - 2-color classic */
 .suit-spade, .suit-club {
-    color: #1e293b;
+    color: #2a2a3e;
 }
 
 .suit-heart, .suit-diamond {
-    color: #dc2626;
+    color: #c62828;
 }
 
 /* Card deal animation */
@@ -107,39 +136,69 @@
 }
 
 .playing-card.dealing:nth-child(2) {
-    animation-delay: 0.15s;
+    animation-delay: 0.12s;
 }
 
 @keyframes dealCard {
     0% {
         opacity: 0;
-        transform: translateY(-40px) rotate(-5deg) scale(0.8);
+        transform: translateY(-30px) rotate(0deg) scale(0.8);
     }
     60% {
         opacity: 1;
-        transform: translateY(4px) rotate(1deg) scale(1.02);
     }
     100% {
         opacity: 1;
-        transform: translateY(0) rotate(0deg) scale(1);
+    }
+}
+
+/* After dealing, the final positions take over via the :first-child/:last-child rules */
+.playing-card.dealing:first-child {
+    animation: dealCardLeft 0.4s ease forwards;
+}
+
+.playing-card.dealing:last-child {
+    animation: dealCardRight 0.4s ease forwards;
+    animation-delay: 0.12s;
+}
+
+@keyframes dealCardLeft {
+    0% {
+        opacity: 0;
+        transform: translateY(-30px) rotate(0deg) scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(-8deg) translateX(-14px);
+    }
+}
+
+@keyframes dealCardRight {
+    0% {
+        opacity: 0;
+        transform: translateY(-30px) rotate(0deg) scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(8deg) translateX(14px);
     }
 }
 
 /* Hand label */
 .hand-label {
     text-align: center;
-    margin-top: var(--space-xs);
+    flex-shrink: 0;
 }
 
 .hand-name {
     font-family: var(--font-mono);
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--text-primary);
 }
 
 .hand-category {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -148,20 +207,20 @@
 /* Responsive */
 @media (max-width: 480px) {
     .playing-card {
-        width: 64px;
-        height: 90px;
+        width: 58px;
+        height: 82px;
     }
-    
+
     .card-rank {
-        font-size: 0.95rem;
+        font-size: 0.85rem;
     }
-    
+
     .card-suit-small {
-        font-size: 0.7rem;
+        font-size: 0.65rem;
     }
-    
+
     .card-suit-center {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
     }
 
     .card-corner-tl {
@@ -173,10 +232,32 @@
         bottom: 3px;
         right: 4px;
     }
-    
+
     .card-area {
-        gap: var(--space-sm);
-        min-height: 110px;
-        padding: var(--space-md) 0;
+        min-height: 85px;
+        padding: var(--space-xs) 0;
+    }
+
+    .card-pair {
+        width: 95px;
+        height: 85px;
+    }
+}
+
+@media (max-height: 700px) {
+    .playing-card {
+        width: 56px;
+        height: 78px;
+    }
+    .card-area {
+        min-height: 80px;
+        padding: 2px 0;
+    }
+    .card-pair {
+        width: 90px;
+        height: 80px;
+    }
+    .card-suit-center {
+        font-size: 1.3rem;
     }
 }

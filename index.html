@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="description" content="Texas Hold'em 6-Max NL25 RFI Range 암기 트레이너. GTO 기반 프리플랍 레인지를 플래시카드로 학습하세요.">
-    <meta name="theme-color" content="#0a0e17">
+    <meta name="theme-color" content="#1a1a2e">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>RFI Range Trainer | NL25 6-Max</title>
@@ -26,7 +26,7 @@
         <!-- ==================== SETUP SCREEN ==================== -->
         <div class="screen active" id="screen-setup">
             
-            <div class="glass-card setup-section">
+            <div class="panel setup-section">
                 <!-- Table Preview -->
                 <div id="setup-table-preview"></div>
 
@@ -96,7 +96,7 @@
 
             <!-- Start & Stats buttons -->
             <div class="nav-bar">
-                <button class="btn btn-primary" id="btn-start" style="flex:1; max-width: 240px; padding: 14px;">
+                <button class="btn btn-primary" id="btn-start" style="flex:1; max-width: 220px; padding: 12px;">
                     ▶ 시작하기
                 </button>
                 <button class="btn btn-ghost" id="btn-stats">
@@ -108,62 +108,66 @@
         <!-- ==================== TRAINER SCREEN ==================== -->
         <div class="screen" id="screen-trainer">
             <div class="trainer-content">
-                <!-- Table Visualization -->
-                <div id="trainer-table"></div>
+                <!-- Top section: Table + Position tags -->
+                <div style="flex-shrink: 0;">
+                    <!-- Table Visualization -->
+                    <div id="trainer-table"></div>
 
-                <!-- Position & Category Tags -->
-                <div class="position-display">
-                    <span class="tag tag-position" id="position-tag">UTG</span>
-                    <span class="tag tag-category" id="category-tag">Pocket</span>
+                    <!-- Position & Category Tags -->
+                    <div class="position-display">
+                        <span class="tag tag-position" id="position-tag">UTG</span>
+                        <span class="tag tag-category" id="category-tag">Pocket</span>
+                    </div>
                 </div>
 
-                <!-- Cards -->
-                <div class="card-area" id="card-area"></div>
-                
-                <!-- Hand label -->
-                <div class="hand-label">
-                    <span class="hand-name text-mono" id="hand-name"></span>
-                </div>
-
-                <!-- Action Area (frequency selection) -->
-                <div class="action-area" id="action-area">
-                    <div class="action-title">각 액션의 빈도를 선택하세요</div>
+                <!-- Middle section: Cards + Hand label -->
+                <div style="flex-shrink: 0;">
+                    <!-- Cards -->
+                    <div class="card-area" id="card-area"></div>
                     
-                    <div class="freq-group">
+                    <!-- Hand label -->
+                    <div class="hand-label">
+                        <span class="hand-name text-mono" id="hand-name"></span>
+                    </div>
+                </div>
+
+                <!-- Action Area (segment bar frequency selection) -->
+                <div class="action-area" id="action-area">
+                    <div class="segment-group">
                         <!-- Raise row -->
-                        <div class="freq-row">
-                            <span class="freq-label raise">Raise</span>
-                            <div class="freq-buttons">
-                                <button class="freq-btn" data-action="raise" data-value="0">0</button>
-                                <button class="freq-btn" data-action="raise" data-value="25">25</button>
-                                <button class="freq-btn" data-action="raise" data-value="50">50</button>
-                                <button class="freq-btn" data-action="raise" data-value="75">75</button>
-                                <button class="freq-btn" data-action="raise" data-value="100">100</button>
+                        <div class="segment-row">
+                            <span class="segment-label raise">Raise</span>
+                            <div class="segment-bar" data-action="raise">
+                                <div class="segment-cell" data-index="0">25</div>
+                                <div class="segment-cell" data-index="1">50</div>
+                                <div class="segment-cell" data-index="2">75</div>
+                                <div class="segment-cell" data-index="3">100</div>
                             </div>
+                            <span class="segment-value" data-action="raise">—</span>
                         </div>
                         
                         <!-- Call row (SB only) -->
-                        <div class="freq-row" id="freq-row-call" style="display: none;">
-                            <span class="freq-label call">Call</span>
-                            <div class="freq-buttons">
-                                <button class="freq-btn" data-action="call" data-value="0">0</button>
-                                <button class="freq-btn" data-action="call" data-value="25">25</button>
-                                <button class="freq-btn" data-action="call" data-value="50">50</button>
-                                <button class="freq-btn" data-action="call" data-value="75">75</button>
-                                <button class="freq-btn" data-action="call" data-value="100">100</button>
+                        <div class="segment-row" id="segment-row-call" style="display: none;">
+                            <span class="segment-label call">Call</span>
+                            <div class="segment-bar" data-action="call">
+                                <div class="segment-cell" data-index="0">25</div>
+                                <div class="segment-cell" data-index="1">50</div>
+                                <div class="segment-cell" data-index="2">75</div>
+                                <div class="segment-cell" data-index="3">100</div>
                             </div>
+                            <span class="segment-value" data-action="call">—</span>
                         </div>
                         
                         <!-- Fold row -->
-                        <div class="freq-row">
-                            <span class="freq-label fold">Fold</span>
-                            <div class="freq-buttons">
-                                <button class="freq-btn" data-action="fold" data-value="0">0</button>
-                                <button class="freq-btn" data-action="fold" data-value="25">25</button>
-                                <button class="freq-btn" data-action="fold" data-value="50">50</button>
-                                <button class="freq-btn" data-action="fold" data-value="75">75</button>
-                                <button class="freq-btn" data-action="fold" data-value="100">100</button>
+                        <div class="segment-row">
+                            <span class="segment-label fold">Fold</span>
+                            <div class="segment-bar" data-action="fold">
+                                <div class="segment-cell" data-index="0">25</div>
+                                <div class="segment-cell" data-index="1">50</div>
+                                <div class="segment-cell" data-index="2">75</div>
+                                <div class="segment-cell" data-index="3">100</div>
                             </div>
+                            <span class="segment-value" data-action="fold">—</span>
                         </div>
                     </div>
                     
@@ -171,7 +175,7 @@
                     <div class="sum-indicator" id="sum-indicator"></div>
                     
                     <!-- Submit button -->
-                    <button class="btn btn-primary" id="btn-submit" disabled style="width: 100%; padding: 12px;">
+                    <button class="btn btn-primary" id="btn-submit" disabled style="width: 100%; padding: 10px;">
                         확인
                     </button>
                     
@@ -184,54 +188,57 @@
                 <div class="result-area" id="result-area" style="display: none;"></div>
                 
                 <!-- Next button -->
-                <div class="text-center">
-                    <button class="btn btn-primary" id="btn-next" style="display: none; padding: 12px 32px;">
+                <div class="text-center" style="flex-shrink: 0;">
+                    <button class="btn btn-primary" id="btn-next" style="display: none; padding: 10px 28px;">
                         다음 →
                     </button>
                 </div>
 
-                <!-- Progress -->
-                <div class="progress-container">
-                    <div class="progress-info">
-                        <span id="progress-count">0 / 0</span>
-                        <span>정확도: <span id="progress-accuracy">0%</span></span>
+                <!-- Bottom section: Progress + Quit -->
+                <div style="flex-shrink: 0; margin-top: auto;">
+                    <!-- Progress -->
+                    <div class="progress-container">
+                        <div class="progress-info">
+                            <span id="progress-count">0 / 0</span>
+                            <span>정확도: <span id="progress-accuracy">0%</span></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                        </div>
                     </div>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
-                    </div>
-                </div>
 
-                <!-- Quit -->
-                <div class="text-center" style="margin-top: var(--space-sm);">
-                    <button class="btn btn-ghost" id="btn-quit" style="font-size: 0.75rem; padding: 6px 16px;">
-                        ✕ 종료
-                    </button>
+                    <!-- Quit -->
+                    <div class="text-center" style="margin-top: 4px;">
+                        <button class="btn btn-ghost" id="btn-quit" style="font-size: 0.7rem; padding: 4px 14px;">
+                            ✕ 종료
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- ==================== SUMMARY SCREEN ==================== -->
         <div class="screen" id="screen-summary">
-            <div class="glass-card summary-section">
+            <div class="panel summary-section">
                 <div class="summary-stat">
                     <span class="stat-value" id="summary-accuracy">0%</span>
                     <span class="stat-label">정확도</span>
-                    <span class="stat-label" id="summary-score" style="font-family: var(--font-mono); font-size: 0.75rem;">0 / 0</span>
+                    <span class="stat-label" id="summary-score" style="font-family: var(--font-mono); font-size: 0.7rem;">0 / 0</span>
                 </div>
 
                 <div>
-                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-sm);">포지션별 성적</label>
+                    <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-xs);">포지션별 성적</label>
                     <div class="position-stats" id="summary-positions"></div>
                 </div>
 
                 <div>
-                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-sm);">틀린 핸드</label>
+                    <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-xs);">틀린 핸드</label>
                     <div class="missed-hands" id="summary-missed"></div>
                 </div>
             </div>
 
             <div class="nav-bar">
-                <button class="btn btn-primary" id="btn-play-again" style="padding: 12px 24px;">
+                <button class="btn btn-primary" id="btn-play-again" style="padding: 10px 22px;">
                     🔄 다시 하기
                 </button>
                 <button class="btn btn-ghost btn-back-setup">
@@ -242,8 +249,8 @@
 
         <!-- ==================== STATS SCREEN ==================== -->
         <div class="screen" id="screen-stats">
-            <div class="glass-card stats-section">
-                <h2 style="font-size: 1.1rem; text-align: center; color: var(--text-primary);">📊 전체 통계</h2>
+            <div class="panel stats-section">
+                <h2 style="font-size: 1rem; text-align: center; color: var(--text-primary);">📊 전체 통계</h2>
                 
                 <div>
                     <div class="stat-row">
@@ -261,12 +268,12 @@
                 </div>
 
                 <div>
-                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-sm);">최근 세션</label>
+                    <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-xs);">최근 세션</label>
                     <div class="missed-hands" id="stat-recent"></div>
                 </div>
 
                 <div>
-                    <label style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-sm);">가장 많이 틀린 핸드</label>
+                    <label style="font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: var(--space-xs);">가장 많이 틀린 핸드</label>
                     <div class="missed-hands" id="stat-most-missed"></div>
                 </div>
             </div>

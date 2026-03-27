@@ -1,4 +1,5 @@
 // Card rendering module
+// Supports overlapping tilted layout via .card-pair wrapper
 
 const SUIT_SYMBOLS = {
     s: '♠',
@@ -50,7 +51,7 @@ function createCardElement(rank, suit, faceDown = false) {
 }
 
 /**
- * Render two cards into a container
+ * Render two cards into a container with overlapping layout
  * @param {HTMLElement} container - The card-area container
  * @param {string} rank1 - First card rank
  * @param {string} suit1 - First card suit
@@ -60,9 +61,14 @@ function createCardElement(rank, suit, faceDown = false) {
 function renderCards(container, rank1, suit1, rank2, suit2) {
     container.innerHTML = '';
     
+    // Create card-pair wrapper for overlapping layout
+    const pair = document.createElement('div');
+    pair.className = 'card-pair';
+    
     const card1 = createCardElement(rank1, suit1);
     const card2 = createCardElement(rank2, suit2);
     
-    container.appendChild(card1);
-    container.appendChild(card2);
+    pair.appendChild(card1);
+    pair.appendChild(card2);
+    container.appendChild(pair);
 }

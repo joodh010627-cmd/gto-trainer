@@ -1,13 +1,15 @@
 /* ============================================
    6-Ring Table Visualization
+   Dynamic rotation: Hero always at bottom center
    ============================================ */
 
 .table-container {
     position: relative;
     width: 100%;
-    max-width: 340px;
-    height: 180px;
+    max-width: 300px;
+    height: 130px;
     margin: 0 auto;
+    flex-shrink: 0;
 }
 
 /* Felt table */
@@ -16,16 +18,27 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 75%;
-    height: 70%;
-    background: linear-gradient(145deg, #15572a, #1a6b34);
+    width: 85%;
+    height: 80%;
+    background: transparent;
     border-radius: 50% / 45%;
-    border: 3px solid #2d8a4e;
-    box-shadow: 
-        0 0 0 6px #0f3d1c,
-        0 0 0 8px rgba(0, 0, 0, 0.3),
-        inset 0 0 30px rgba(0, 0, 0, 0.3),
-        0 4px 20px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-medium);
+    box-shadow:
+        0 0 40px rgba(255, 255, 255, 0.02),
+        inset 0 0 20px rgba(255, 255, 255, 0.02);
+}
+
+/* Subtle ring inside */
+.poker-table::after {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    right: 10%;
+    bottom: 10%;
+    border: 1px dashed var(--border-subtle);
+    border-radius: 50% / 45%;
+    opacity: 0.5;
 }
 
 /* Position seats */
@@ -34,14 +47,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: 1px;
     transition: all var(--transition-normal);
     z-index: var(--z-base);
 }
 
 .seat-circle {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     background: var(--bg-elevated);
     border: 2px solid var(--border-medium);
@@ -49,7 +62,7 @@
     align-items: center;
     justify-content: center;
     font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-size: 0.5rem;
     font-weight: 700;
     color: var(--text-secondary);
     transition: all var(--transition-normal);
@@ -57,7 +70,7 @@
 }
 
 .seat-label {
-    font-size: 0.55rem;
+    font-size: 0.5rem;
     font-weight: 600;
     color: var(--text-muted);
     letter-spacing: 0.05em;
@@ -65,17 +78,17 @@
     white-space: nowrap;
 }
 
-/* Dealer marker next to BTN label */
+/* Dealer marker */
 .dealer-marker {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: linear-gradient(145deg, #fbbf24, #f59e0b);
     color: #1e293b;
-    font-size: 0.45rem;
+    font-size: 0.4rem;
     font-weight: 800;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     border: 1px solid #d97706;
@@ -83,22 +96,22 @@
     vertical-align: middle;
 }
 
-/* Active seat (current player) */
+/* Active seat (current player / Hero) */
 .seat.active .seat-circle {
-    border-color: var(--color-position);
-    background: rgba(6, 182, 212, 0.15);
-    color: var(--color-position);
-    box-shadow: 0 0 12px var(--color-position-glow), 0 0 4px var(--color-position-glow);
+    border-color: var(--color-accent);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-accent);
+    box-shadow: 0 0 15px var(--color-accent-glow);
     animation: activePulse 2s ease-in-out infinite;
 }
 
 .seat.active .seat-label {
-    color: var(--color-position);
+    color: var(--color-accent);
 }
 
 @keyframes activePulse {
-    0%, 100% { box-shadow: 0 0 8px var(--color-position-glow); }
-    50% { box-shadow: 0 0 16px var(--color-position-glow), 0 0 4px var(--color-position-glow); }
+    0%, 100% { box-shadow: 0 0 6px var(--color-accent-glow); }
+    50% { box-shadow: 0 0 14px var(--color-accent-glow), 0 0 4px var(--color-accent-glow); }
 }
 
 /* Folded seat */
@@ -114,81 +127,85 @@
 /* Fold text */
 .fold-text {
     position: absolute;
-    top: -18px;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, -50%); /* Center inside the circle */
     font-family: var(--font-mono);
     font-size: 0.55rem;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--color-fold);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.05em;
     opacity: 0;
-    transition: opacity var(--transition-normal);
+    transition: all var(--transition-normal);
     white-space: nowrap;
+    z-index: 5;
+    pointer-events: none;
 }
 
 .seat.folded .fold-text {
     opacity: 1;
-    animation: foldAppear 0.3s ease forwards;
+    animation: foldAppear 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.seat.folded .seat-circle {
+    border-color: var(--color-fold);
+    background: rgba(244, 63, 94, 0.05);
 }
 
 @keyframes foldAppear {
     0% {
         opacity: 0;
-        transform: translateX(-50%) translateY(4px);
+        transform: translate(-50%, -50%) scale(0.5);
     }
     100% {
         opacity: 1;
-        transform: translateX(-50%) translateY(0);
+        transform: translate(-50%, -50%) scale(1);
     }
 }
 
-/* Seat positions - arranged around ellipse */
-/* Layout:
-         SB    BB
-      UTG        BTN
-         HJ    CO
-*/
+/*
+ * Dynamic seat positions
+ * 6 slots around the ellipse, slot-0 = bottom center (Hero)
+ * Clockwise: slot-0 (bottom), slot-1 (bottom-right), slot-2 (top-right),
+ *            slot-3 (top), slot-4 (top-left), slot-5 (bottom-left)
+ */
 
-.seat[data-position="SB"] {
-    top: 2px;
-    left: 28%;
+.seat[data-slot="0"] {
+    bottom: 0;
+    left: 50%;
     transform: translateX(-50%);
 }
 
-.seat[data-position="BB"] {
-    top: 2px;
-    left: 72%;
-    transform: translateX(-50%);
-}
-
-.seat[data-position="UTG"] {
-    top: 50%;
+.seat[data-slot="1"] {
+    bottom: 8px;
     left: 2%;
-    transform: translateY(-50%);
 }
 
-.seat[data-position="BTN"] {
-    top: 50%;
+.seat[data-slot="2"] {
+    top: 8px;
+    left: 6%;
+}
+
+.seat[data-slot="3"] {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.seat[data-slot="4"] {
+    top: 8px;
+    right: 6%;
+    left: auto;
+}
+
+.seat[data-slot="5"] {
+    bottom: 8px;
     right: 2%;
     left: auto;
-    transform: translateY(-50%);
 }
 
-.seat[data-position="HJ"] {
-    bottom: 2px;
-    left: 28%;
-    transform: translateX(-50%);
-}
-
-.seat[data-position="CO"] {
-    bottom: 2px;
-    left: 72%;
-    transform: translateX(-50%);
-}
-
-/* BB indicator (unused, kept for future) */
+/* BB indicator */
 .bb-indicator {
     display: none;
 }
@@ -201,28 +218,40 @@
 /* Responsive */
 @media (max-width: 480px) {
     .table-container {
-        max-width: 300px;
-        height: 160px;
+        max-width: 260px;
+        height: 115px;
     }
-    
+
     .seat-circle {
-        width: 30px;
-        height: 30px;
-        font-size: 0.5rem;
+        width: 28px;
+        height: 28px;
+        font-size: 0.45rem;
     }
-    
+
     .seat-label {
-        font-size: 0.5rem;
+        font-size: 0.45rem;
     }
-    
+
     .fold-text {
-        font-size: 0.5rem;
-        top: -16px;
-    }
-    
-    .dealer-marker {
-        width: 14px;
-        height: 14px;
         font-size: 0.4rem;
+        top: -13px;
+    }
+
+    .dealer-marker {
+        width: 12px;
+        height: 12px;
+        font-size: 0.35rem;
+    }
+}
+
+@media (max-height: 700px) {
+    .table-container {
+        max-width: 240px;
+        height: 105px;
+    }
+    .seat-circle {
+        width: 26px;
+        height: 26px;
+        font-size: 0.42rem;
     }
 }
